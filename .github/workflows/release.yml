@@ -1,0 +1,49 @@
+# Yeni bir sürüm etiketi (ör. v0.2.1) oluşturulunca SadeWin.exe'yi
+# GitHub'ın Windows sunucusunda derler ve Releases sayfasına ekler.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ps2exe kur
+        shell: powershell
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module ps2exe -Scope CurrentUser -Force -AllowClobber
+
+      - name: SadeWin.exe derle
+        shell: powershell
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          if ($v -notmatch '^\d+(\.\d+){1,3}$') { $v = '0.0.0' }
+          Invoke-ps2exe -inputFile sadewin.ps1 -outputFile SadeWin.exe `
+            -noConsole -requireAdmin -STA `
+            -iconFile assets\sadewin.ico `
+            -title 'SadeWin' -product 'SadeWin' -description 'Windows sadeleştirme aracı' `
+            -copyright 'MIT' -version $v
+          if (-not (Test-Path SadeWin.exe)) { throw 'Derleme başarısız.' }
+
+      - name: SHA256 özeti
+        shell: powershell
+        run: |
+          $h = (Get-FileHash SadeWin.exe -Algorithm SHA256).Hash
+          "$h  SadeWin.exe" | Out-File SadeWin.exe.sha256 -Encoding ascii
+
+      - name: Release'e ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            SadeWin.exe
+            SadeWin.exe.sha256
+            sadewin.ps1
+          generate_release_notes: true
