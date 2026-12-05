@@ -1,50 +1,54 @@
-﻿# SadeWin
+# SadeWin
 
-**Windows'u sadeleştiren, hızlandıran ve onaran tek dosyalık, Türkçe araç.**
+**English** · [Türkçe](README.tr.md)
 
-Kurulum yok, reklam yok, kayıt yok. Tek bir PowerShell dosyası; açılınca sade bir pencere gelir, istediğin maddeleri seçip **Uygula**'ya basarsın.
+**A single-file tool to declutter, speed up and repair Windows.** English and Turkish UI; picked automatically from your Windows language, switchable with **TR · EN** in the bottom-left corner.
 
-## İndir
+No installer, no ads, no accounts. One PowerShell file opens a clean window: tick what you want and press **Apply**.
 
-**[Son sürümü indir → SadeWin.exe](https://github.com/evertyege/SadeWin/releases/latest/download/SadeWin.exe)**
+## Download
 
-Çift tıkla, yönetici iznine **Evet** de. Kurulum gerekmez.
+**[Download the latest version → SadeWin.exe](https://github.com/evertyege/SadeWin/releases/latest/download/SadeWin.exe)**
 
-> Exe imzalı olmadığı için Windows "Bilinmeyen yayımcı" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**. Bazı antivirüsler PowerShell'den derlenmiş exe'leri yanlışlıkla şüpheli bulabilir; içi açık kaynaktır ve exe her sürümde GitHub'ın kendi sunucusunda bu repodaki `sadewin.ps1`'den otomatik derlenir. İstersen aşağıdaki PowerShell yolunu kullan.
+Double-click it and answer **Yes** to the admin prompt. Nothing to install.
 
-## PowerShell ile çalıştırma
+> The exe isn't code-signed, so Windows may show an "Unknown publisher" warning: **More info → Run anyway**. Some antivirus products wrongly flag exes compiled from PowerShell. The code is open, and every release exe is built automatically on GitHub's own servers from `sadewin.ps1` in this repo. You can also use the PowerShell method below.
 
-**Başlat**'a sağ tıkla → **Terminal (Yönetici)** veya **Windows PowerShell (Yönetici)** aç ve şunu yapıştır:
+## Run with PowerShell
+
+Right-click **Start** → **Terminal (Admin)** or **Windows PowerShell (Admin)** and paste:
 
 ```powershell
 irm https://raw.githubusercontent.com/evertyege/SadeWin/main/sadewin.ps1 | iex
 ```
 
-Ya da `sadewin.ps1` dosyasını indir, sağ tıkla → **PowerShell ile çalıştır**. Yönetici izni yoksa araç kendisi ister.
+Or download `sadewin.ps1`, right-click it → **Run with PowerShell**. It asks for admin rights by itself.
 
-## Neler yapıyor?
+## What it does
 
-| Bölüm | İçerik |
+| Section | Contents |
 |---|---|
-| **Hızlandır** | Gereksiz hazır uygulamaları kaldırma, açılış programları, arka plan uygulamaları, animasyonlar, güç planı |
-| **Temizle** | Geçici dosyalar, geri dönüşüm kutusu, Windows Update artıkları, WinSxS küçültme, hazırda bekletme, disk kullanım raporu |
-| **Sadeleştir** | Başlat menüsü reklamları, Copilot, aramadaki Bing, haber paneli, telemetri, Edge ısrarları, OneDrive |
-| **Kullanım** | Dosya uzantıları, gizli dosyalar, eski sağ tık menüsü, Alt+Shift dil değişimi, yapışkan tuşlar, görev çubuğu hizası |
-| **Güncelleme** | Otomatik yeniden başlatmayı engelleme, 5 hafta duraklatma, sürücü güncellemelerini kapatma, tüm programları güncelleme (winget), takılan güncellemeyi sıfırlama |
-| **Onar** | DISM + SFC, yazıcı kuyruğu, internet sıfırlama, Wi-Fi kopması, ses/Bluetooth, kendiliğinden uyanma, arama onarımı, virüs taraması, mavi ekran geçmişi |
-| **Bilgi** | Sistem özeti, Windows 11 uyumluluğu, lisans durumu, BitLocker kurtarma anahtarı, pil sağlığı raporu |
+| **Speed up** | Remove bloatware, startup programs, background apps, animations, power plan |
+| **Clean up** | Temp files, Recycle Bin, Windows Update leftovers, WinSxS cleanup, hibernation, disk usage report |
+| **Declutter** | Start menu ads, Copilot, Bing in search, news widgets, telemetry, Edge nagging, OneDrive |
+| **Usability** | File extensions, hidden files, classic right-click menu, Alt+Shift language switching, Sticky Keys, taskbar alignment |
+| **Updates** | Block auto-restarts, pause for 5 weeks, keep drivers out of Windows Update, update all programs (winget), reset stuck updates |
+| **Repair** | DISM + SFC, print queue, network reset, Wi-Fi drops, audio/Bluetooth, unwanted wake-ups, search repair, virus scan, blue screen history |
+| **Info** | System summary, Windows 11 compatibility, license status, BitLocker recovery key, battery health report |
 
-## Güvenlik
+## Safety
 
-- Uygulamadan önce varsayılan olarak **sistem geri yükleme noktası** oluşturulur.
-- **↺ geri alınabilir** etiketli maddeler tek tıkla eski haline döner (seç → **Geri al**).
-- Her işlem `%TEMP%\SadeWin.log` dosyasına kaydedilir.
-- Kod açık; çalıştırmadan önce okuyabilirsin. İnternetten veri göndermez, dışarıdan bir şey indirmez (winget güncellemesi hariç).
+- A **system restore point** is created before changes by default.
+- Items tagged **↺ undoable** can be reverted in one click (select → **Undo**).
+- Items that can't be undone (**⚠ permanent**) ask for confirmation first.
+- Running tasks can be interrupted at any time with **Stop**.
+- Everything is logged to `%TEMP%\SadeWin.log`. The BitLocker recovery key is only shown on screen, never written to the log.
+- The code is open; read it before running. It sends no data anywhere and downloads nothing (except winget updates).
 
-## Gereksinimler
+## Requirements
 
-Windows 10 veya 11, yönetici yetkisi. Windows PowerShell 5.1 (Windows'ta zaten yüklü).
+Windows 10 or 11 with admin rights. Windows PowerShell 5.1 (built into Windows).
 
-## Lisans
+## License
 
 MIT

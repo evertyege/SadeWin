@@ -1,5 +1,5 @@
-# Yeni bir sürüm etiketi (ör. v0.2.1) oluşturulunca SadeWin.exe'yi
-# GitHub'ın Windows sunucusunda derler ve Releases sayfasına ekler.
+# Builds SadeWin.exe on GitHub's Windows runner whenever a version tag (e.g. v0.3.0) is pushed,
+# and attaches it to the release.
 name: Release
 
 on:
@@ -13,15 +13,15 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: ps2exe kur
+      - name: Install ps2exe
         shell: powershell
         run: |
           Set-PSRepository PSGallery -InstallationPolicy Trusted
           Install-Module ps2exe -Scope CurrentUser -Force -AllowClobber
 
-      - name: SadeWin.exe derle
+      - name: Build SadeWin.exe
         shell: powershell
         run: |
           $v = '${{ github.ref_name }}'.TrimStart('v')
@@ -29,21 +29,20 @@ jobs:
           Invoke-ps2exe -inputFile sadewin.ps1 -outputFile SadeWin.exe `
             -noConsole -requireAdmin -STA `
             -iconFile assets\sadewin.ico `
-            -title 'SadeWin' -product 'SadeWin' -description 'Windows sadeleştirme aracı' `
+            -title 'SadeWin' -product 'SadeWin' -description 'SadeWin - Windows cleanup tool' `
             -copyright 'MIT' -version $v
-          if (-not (Test-Path SadeWin.exe)) { throw 'Derleme başarısız.' }
-
-      - name: SHA256 özeti
-        shell: powershell
-        run: |
+          if (-not (Test-Path SadeWin.exe)) { throw 'Build failed.' }
           $h = (Get-FileHash SadeWin.exe -Algorithm SHA256).Hash
           "$h  SadeWin.exe" | Out-File SadeWin.exe.sha256 -Encoding ascii
 
-      - name: Release'e ekle
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            SadeWin.exe
-            SadeWin.exe.sha256
-            sadewin.ps1
-          generate_release_notes: true
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $ErrorActionPreference = 'Continue'
+          gh release view $tag 2>&1 | Out-Null
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "SadeWin $tag" --generate-notes }
+          gh release upload $tag SadeWin.exe SadeWin.exe.sha256 sadewin.ps1 --clobber
+          if ($LASTEXITCODE -ne 0) { exit 1 }
